@@ -1,11 +1,24 @@
 import { GoogleGenAI } from "@google/genai";
 
-const apiKey = process.env.API_KEY || '';
-const ai = new GoogleGenAI({ apiKey });
+const getApiKey = () => {
+  return process.env.API_KEY || process.env.GEMINI_API_KEY || '';
+};
+
+let ai: GoogleGenAI | null = null;
+
+const getAiClient = () => {
+  if (ai) return ai;
+  const apiKey = getApiKey();
+  if (!apiKey) return null;
+  ai = new GoogleGenAI({ apiKey });
+  return ai;
+};
 
 export const getAcademicAssistance = async (prompt: string, contextData?: string): Promise<string> => {
-  if (!apiKey) {
-    return "API Key is missing. Please set the REACT_APP_GEMINI_API_KEY environment variable.";
+  const client = getAiClient();
+
+  if (!client) {
+    return "API Key is missing. Please set the GEMINI_API_KEY environment variable in your .env file or vite config.";
   }
 
   try {
@@ -19,8 +32,8 @@ export const getAcademicAssistance = async (prompt: string, contextData?: string
     If the user asks about their specific data (like attendance), use the context provided to answer.
     Always structure your answers clearly with bullet points if necessary.`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+    const response = await client.models.generateContent({
+      model: 'gemini-2.0-flash',
       contents: prompt,
       config: {
         systemInstruction,
