@@ -6,9 +6,10 @@ interface SidebarProps {
   setActivePage: (page: string) => void;
   isOpen: boolean;
   toggleSidebar: () => void;
+  onLogout: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, toggleSidebar }) => {
+const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, toggleSidebar, onLogout }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
     { id: 'academics', label: 'Academics & Grades', icon: <BookOpen size={20} /> },
@@ -21,17 +22,16 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, to
     <>
       {/* Mobile Overlay */}
       {isOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
           onClick={toggleSidebar}
         />
       )}
 
       {/* Sidebar */}
-      <aside 
-        className={`fixed top-0 left-0 z-30 h-full w-64 bg-slate-900 text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:block ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+      <aside
+        className={`fixed top-0 left-0 z-30 h-full w-64 bg-slate-900 text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:block ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
@@ -53,11 +53,10 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, to
                   setActivePage(item.id);
                   if (window.innerWidth < 1024) toggleSidebar();
                 }}
-                className={`flex items-center w-full px-4 py-3 rounded-xl transition-all duration-200 group ${
-                  activePage === item.id
+                className={`flex items-center w-full px-4 py-3 rounded-xl transition-all duration-200 group ${activePage === item.id
                     ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
                     : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                }`}
+                  }`}
               >
                 <span className={`${activePage === item.id ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
                   {item.icon}
@@ -73,7 +72,10 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, to
               <Settings size={20} />
               <span className="ml-3 font-medium">Settings</span>
             </button>
-            <button className="flex items-center w-full px-4 py-3 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-xl transition-colors mt-1">
+            <button
+              onClick={onLogout}
+              className="flex items-center w-full px-4 py-3 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-xl transition-colors mt-1"
+            >
               <LogOut size={20} />
               <span className="ml-3 font-medium">Logout</span>
             </button>
@@ -83,5 +85,6 @@ const Sidebar: React.FC<SidebarProps> = ({ activePage, setActivePage, isOpen, to
     </>
   );
 };
+
 
 export default Sidebar;

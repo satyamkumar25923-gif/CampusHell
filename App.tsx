@@ -11,9 +11,68 @@ import { COURSES } from './constants';
 const App: React.FC = () => {
   const [activePage, setActivePage] = useState('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
+
+  const handleLogout = () => {
+    if (window.confirm('Are you sure you want to log out?')) {
+      setIsLoggedIn(false);
+    }
+  };
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoggedIn(true);
+  };
+
+  if (!isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-blue-500/10 border border-slate-100 p-8">
+          <div className="flex flex-col items-center mb-8">
+            <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/30">
+              <span className="text-3xl font-bold text-white">C</span>
+            </div>
+            <h1 className="text-2xl font-bold text-slate-800">CampusSync</h1>
+            <p className="text-slate-500 mt-2 text-center">Your all-in-one university companion</p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">University Email</label>
+              <input
+                type="email"
+                defaultValue="alex.rivera@university.edu"
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+              <input
+                type="password"
+                defaultValue="password123"
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-500/30 hover:bg-blue-700 active:scale-[0.98] transition-all"
+            >
+              Sign In
+            </button>
+          </form>
+
+          <div className="mt-8 text-center text-sm text-slate-500">
+            <p>Demo Credentials: Use pre-filled values</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const renderContent = () => {
-    switch(activePage) {
+    switch (activePage) {
       case 'dashboard': return <Dashboard />;
       case 'academics': return <Academics />;
       case 'chat': return <Chat />;
@@ -25,28 +84,30 @@ const App: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans text-slate-900">
-      <Sidebar 
-        activePage={activePage} 
-        setActivePage={setActivePage} 
-        isOpen={isSidebarOpen} 
-        toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
+      <Sidebar
+        activePage={activePage}
+        setActivePage={setActivePage}
+        isOpen={isSidebarOpen}
+        toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+        onLogout={handleLogout}
       />
-      
+
       <div className="flex-1 flex flex-col h-full overflow-hidden">
-        <Header 
-          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
+        <Header
+          toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           title={activePage}
         />
-        
+
         <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 lg:p-6 bg-slate-50/50">
           <div className="max-w-7xl mx-auto">
-             {renderContent()}
+            {renderContent()}
           </div>
         </main>
       </div>
     </div>
   );
 };
+
 
 // Simple Timetable Page Component inline for simplicity as it wasn't a core complex requirement but good for completeness
 const TimetablePage: React.FC = () => (
